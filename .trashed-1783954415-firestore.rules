@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    function isValidGame(data) {
+      return data.keys().hasAll(['title', 'category', 'bonus', 'trending', 'iconType', 'clicks']) &&
+             data.title is string && 
+             data.category is string && 
+             data.bonus is string && 
+             data.trending is bool &&
+             data.iconType is string && 
+             data.clicks is number;
+    }
+
+    match /games/{gameId} {
+      allow read: if true;
+      allow create: if request.resource.data.adminSecret == 'admin123' && isValidGame(request.resource.data);
+      allow update: if (request.resource.data.adminSecret == 'admin123' && isValidGame(request.resource.data)) ||
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['clicks', 'downloadClicks', 'lastClickTime', 'adminSecret']);
+      allow delete: if resource.data.adminSecret == 'admin123' || resource == null;
+    }
+    
+    match /analytics/{eventId} {
+      allow read, write: if true;
+    }
+
+    match /reports/{reportId} {
+      allow read, write: if true;
+    }
+
+    match /test/connection {
+       allow read: if true;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "VIP Gaming Hub",
+  "description": "Premium Gaming Portal - India's Biggest Gaming Bonus Hub",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
